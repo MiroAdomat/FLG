@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Balken-Spiel</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        #game-container {
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            width: 300px;
+        }
+
+        #balken-container {
+            width: 100%;
+            height: 40px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        #balken {
+            height: 100%;
+            width: 0%;
+            background-color: #4CAF50;
+            border-radius: 10px 0 0 10px;
+            transition: width 0.2s ease-in-out;
+        }
+
+        .chance-text, .highscore-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        #chance, #highscore {
+            color: #FF5722;
+        }
+
+        button {
+            background-color: #FF5722;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #e64a19;
+        }
+
+        button:disabled {
+            background-color: #bdbdbd;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div id="balken-container">
+            <div id="balken"></div>
+        </div>
+        <div class="chance-text">Chance auf Reset: <span id="chance">1%</span></div>
+        <div class="highscore-text">Highscore: <span id="highscore">0%</span></div>
+        <button id="reset-btn" disabled>Reset!</button>
+    </div>
+
+    <script>
+        let chance = 1; // Startchance für den Reset
+        let maxChance = 100;
+        let balkenWidth = 0; // Balkenfüllstand
+        let highscore = 0; // Highscore
+        let resetBtn = document.getElementById("reset-btn");
+        let balken = document.getElementById("balken");
+        let chanceText = document.getElementById("chance");
+        let highscoreText = document.getElementById("highscore");
+
+        // Funktion für den Klick auf den Balken
+        document.getElementById("balken-container").addEventListener("click", function() {
+            // Fülle den Balken mit jedem Klick
+            if (balkenWidth < 100) {
+                balkenWidth += 1; // Erhöhe die Balkenfüllung um 1%
+                balken.style.width = balkenWidth + "%";
+            }
+
+            // Erhöhe die Chance bei jedem Klick
+            chance += 1;
+            if (chance > maxChance) {
+                chance = maxChance;
+            }
+            
+            // Aktualisiere den angezeigten Wert der Chance
+            chanceText.textContent = `${chance}%`;
+
+            // Überprüfe, ob ein Reset ausgelöst werden soll
+            if (Math.random() * 100 < chance) {
+                resetGame();
+            }
+
+            // Überprüfe, ob ein neuer Highscore erreicht wurde
+            if (balkenWidth > highscore) {
+                highscore = balkenWidth;
+                highscoreText.textContent = `${highscore}%`;
+            }
+        });
+
+        // Funktion für das Zurücksetzen des Spiels
+        function resetGame() {
+            // Zeige den Reset-Button an und setze Chance zurück
+            resetBtn.disabled = false;
+            chance = 1;
+            chanceText.textContent = "1%";
+            balkenWidth = 0;
+            balken.style.width = "0%";
+            // Setze die Balkenfarbe zurück
+            balken.style.backgroundColor = "#4CAF50";
+        }
+
+        // Funktion für das Klicken des Reset-Buttons
+        resetBtn.addEventListener("click", function() {
+            // Setze das Spiel zurück und verstecke den Button
+            resetBtn.disabled = true;
+            balken.style.backgroundColor = "#4CAF50";
+            balkenWidth = 0;
+            balken.style.width = "0%";
+        });
+    </script>
+
+</body>
+</html>
